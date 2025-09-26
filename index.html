@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>app: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">wbcut/cmd/app/main.go (0.0%)</option>
+				
+				<option value="file1">wbcut/internal/cutter/clean.go (100.0%)</option>
+				
+				<option value="file2">wbcut/internal/cutter/cut.go (90.5%)</option>
+				
+				<option value="file3">wbcut/internal/cutter/flagF.go (100.0%)</option>
+				
+				<option value="file4">wbcut/internal/cutter/processColumns.go (100.0%)</option>
+				
+				<option value="file5">wbcut/internal/cutter/processFile.go (100.0%)</option>
+				
+				<option value="file6">wbcut/internal/cutter/processLine.go (95.0%)</option>
+				
+				<option value="file7">wbcut/internal/parser/parse.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package main
+
+import (
+        "log"
+        "wbcut/internal/cutter"
+        "wbcut/internal/parser"
+)
+
+func main() <span class="cov0" title="0">{
+        flags, files, err := parser.Parse()
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatalln(err)
+        }</span>
+        <span class="cov0" title="0">cutter := cutter.New(flags, files)
+        if err := cutter.Cut(); err != nil </span><span class="cov0" title="0">{
+                log.Fatalln(err)
+        }</span>
+
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package cutter
+
+func cleanEmptyStrings(result []string) []string <span class="cov8" title="1">{
+        var cleaned []string
+        for _, s := range result </span><span class="cov8" title="1">{
+                if len(s) &gt; 0 </span><span class="cov8" title="1">{
+                        cleaned = append(cleaned, s)
+                }</span>
+        }
+        <span class="cov8" title="1">return cleaned</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package cutter
+
+import (
+        "bufio"
+        "errors"
+        "fmt"
+        "io"
+        "os"
+        "wbcut/internal/parser"
+)
+
+type Cutter struct {
+        flags *parser.Flags
+        files []string
+}
+
+func New(flags *parser.Flags, files []string) *Cutter <span class="cov8" title="1">{
+        return &amp;Cutter{
+                flags: flags,
+                files: files,
+        }
+}</span>
+
+func (c *Cutter) Cut() error <span class="cov8" title="1">{
+        var reader *bufio.Reader
+        if len(c.files) == 0 </span><span class="cov8" title="1">{
+                reader = bufio.NewReader(os.Stdin)
+                for </span><span class="cov8" title="1">{
+                        res, err := c.processLine(reader)
+                        if err != nil </span><span class="cov8" title="1">{
+                                if errors.Is(err, io.EOF) </span><span class="cov8" title="1">{
+                                        break</span>
+                                }
+                                <span class="cov0" title="0">return err</span>
+                        }
+                        <span class="cov0" title="0">fmt.Println(res)</span>
+                }
+        } else<span class="cov8" title="1"> {
+                for _, f := range c.files </span><span class="cov8" title="1">{
+                        res, err := c.processFile(f)
+                        if err != nil </span><span class="cov8" title="1">{
+                                return err
+                        }</span>
+                        <span class="cov8" title="1">if len(c.files) &gt; 1 </span><span class="cov8" title="1">{
+                                for _, r := range res </span><span class="cov8" title="1">{
+                                        fmt.Printf("%s:%s\n", f, r)
+                                }</span>
+                        } else<span class="cov8" title="1"> {
+                                for _, r := range res </span><span class="cov8" title="1">{
+                                        fmt.Println(r)
+                                }</span>
+                        }
+                }
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package cutter
+
+import (
+        "errors"
+        "fmt"
+        "strconv"
+        "strings"
+)
+
+type FieldType string
+
+const (
+        OpenEndType FieldType = "open_end"
+        RangeType   FieldType = "range"
+)
+
+type FlagF struct {
+        Type  FieldType
+        Start int
+        End   int
+}
+
+func newFlagF(fieldType FieldType, start, end int) FlagF <span class="cov8" title="1">{
+        return FlagF{
+                Type:  fieldType,
+                Start: start,
+                End:   end,
+        }
+
+}</span>
+
+func parseFlagF(flagF string) ([]FlagF, error) <span class="cov8" title="1">{
+        sl := strings.Split(flagF, ",")
+        var res []FlagF
+        for _, v := range sl </span><span class="cov8" title="1">{
+                var curFlagF FlagF
+                dashIdx := strings.Index(v, "-")
+                if dashIdx == -1 </span><span class="cov8" title="1">{ // отд число
+                        vInt, err := strconv.Atoi(v)
+                        if err != nil </span><span class="cov8" title="1">{
+                                return nil, fmt.Errorf("invalid number '%s", v)
+                        }</span>
+                        <span class="cov8" title="1">if vInt == 0 </span><span class="cov8" title="1">{
+                                return nil, errors.New("fields should be numbered from 1")
+                        }</span>
+                        <span class="cov8" title="1">curFlagF = newFlagF(RangeType, vInt-1, vInt-1)</span>
+                } else<span class="cov8" title="1"> if dashIdx == 0 </span><span class="cov8" title="1">{
+                        vInt, err := strconv.Atoi(v[1:])
+                        if err != nil </span><span class="cov8" title="1">{
+                                return nil, fmt.Errorf("invalid number '%s'", v)
+                        }</span>
+                        <span class="cov8" title="1">if vInt &lt;= 0 </span><span class="cov8" title="1">{
+                                return nil, errors.New("fields should be numbered from 1")
+                        }</span>
+
+                        <span class="cov8" title="1">curFlagF = newFlagF(RangeType, 0, vInt-1)</span>
+
+                } else<span class="cov8" title="1"> if dashIdx == len(v)-1 </span><span class="cov8" title="1">{ // 5-
+                        vInt, err := strconv.Atoi(v[:len(v)-1])
+                        if err != nil </span><span class="cov8" title="1">{
+                                return nil, fmt.Errorf("invalid number '%s'", v)
+                        }</span>
+                        <span class="cov8" title="1">if vInt &lt;= 0 </span><span class="cov8" title="1">{
+                                return nil, errors.New("fields should be numbered from 1")
+                        }</span>
+                        <span class="cov8" title="1">curFlagF = newFlagF(OpenEndType, vInt-1, 0)</span>
+
+                } else<span class="cov8" title="1"> {
+                        parts := strings.Split(v, "-")
+                        if len(parts) &gt; 2 </span><span class="cov8" title="1">{
+                                return nil, fmt.Errorf("range should consist of 2 numbers")
+                        }</span>
+                        <span class="cov8" title="1">vIntStart, err := strconv.Atoi(parts[0])
+                        if err != nil </span><span class="cov8" title="1">{
+                                return nil, fmt.Errorf("invalid number '%s'", v)
+                        }</span>
+                        <span class="cov8" title="1">vIntEnd, err := strconv.Atoi(parts[1])
+                        if err != nil </span><span class="cov8" title="1">{
+                                return nil, fmt.Errorf("invalid number '%s'", v)
+                        }</span>
+                        <span class="cov8" title="1">if vIntStart == 0 || vIntEnd == 0 </span><span class="cov8" title="1">{
+                                return nil, errors.New("fields should be numbered from 1")
+                        }</span>
+                        <span class="cov8" title="1">if vIntStart &gt; vIntEnd </span><span class="cov8" title="1">{
+                                curFlagF = newFlagF(OpenEndType, vIntStart-1, 0)
+                        }</span> else<span class="cov8" title="1"> {
+                                curFlagF = newFlagF(RangeType, vIntStart-1, vIntEnd-1)
+                        }</span>
+                }
+
+                <span class="cov8" title="1">res = append(res, curFlagF)</span>
+        }
+        <span class="cov8" title="1">return res, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package cutter
+
+func processColumns(words []string, parts []FlagF) []string <span class="cov8" title="1">{
+        result := make([]string, cap(words))
+        maxCol := len(words)
+        used := make(map[int]struct{})
+        for _, part := range parts </span><span class="cov8" title="1">{
+                switch part.Type </span>{
+                case OpenEndType:<span class="cov8" title="1">
+                        for i := part.Start; i &lt; maxCol; i++ </span><span class="cov8" title="1">{
+                                if _, ok := used[i]; !ok </span><span class="cov8" title="1">{
+                                        result[i] = words[i]
+                                        used[i] = struct{}{}
+                                }</span>
+                        }
+
+                default:<span class="cov8" title="1"> // rangeType
+                        endVal := part.End
+                        if endVal &gt;= maxCol </span><span class="cov8" title="1">{
+                                endVal = maxCol - 1
+                        }</span>
+                        <span class="cov8" title="1">for i := part.Start; i &lt;= endVal; i++ </span><span class="cov8" title="1">{
+                                if _, ok := used[i]; !ok </span><span class="cov8" title="1">{
+                                        result[i] = words[i]
+                                        used[i] = struct{}{}
+                                }</span>
+                        }
+                }
+        }
+        <span class="cov8" title="1">return cleanEmptyStrings(result)</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package cutter
+
+import (
+        "bufio"
+        "errors"
+        "fmt"
+        "io"
+        "os"
+)
+
+func (c *Cutter) processFile(filename string) ([]string, error) <span class="cov8" title="1">{
+        file, err := os.Open(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("open file '%s' error: :%w", filename, err)
+        }</span>
+        <span class="cov8" title="1">var res []string
+        reader := bufio.NewReader(file)
+        for </span><span class="cov8" title="1">{
+                resLine, err := c.processLine(reader)
+                if err != nil </span><span class="cov8" title="1">{
+                        if errors.Is(err, io.EOF) </span><span class="cov8" title="1">{
+                                break</span>
+                        }
+                        <span class="cov8" title="1">return nil, err</span>
+                }
+                <span class="cov8" title="1">res = append(res, resLine)</span>
+        }
+        <span class="cov8" title="1">return res, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package cutter
+
+import (
+        "bufio"
+        "errors"
+        "fmt"
+        "io"
+        "strings"
+)
+
+func (c *Cutter) processLine(reader *bufio.Reader) (string, error) <span class="cov8" title="1">{
+        line, err := reader.ReadString('\n')
+        if err != nil </span><span class="cov8" title="1">{
+                if errors.Is(err, io.EOF) </span><span class="cov8" title="1">{
+                        if line == "" </span><span class="cov8" title="1">{
+                                return "", err
+                        }</span>
+
+                } else<span class="cov0" title="0"> {
+                        return "", fmt.Errorf("read string error: %w", err)
+                }</span>
+
+        }
+
+        <span class="cov8" title="1">line = strings.TrimSuffix(line, "\n")
+        words := strings.Split(line, c.flags.FlagD)
+        if !strings.Contains(line, c.flags.FlagD) </span><span class="cov8" title="1">{
+                if c.flags.FlagS </span><span class="cov8" title="1">{
+                        return "", nil
+                }</span>
+                <span class="cov8" title="1">return line, nil</span>
+        }
+
+        <span class="cov8" title="1">res := line
+        // обработка колонок
+        if len(c.flags.FlagF) != 0 </span><span class="cov8" title="1">{
+                flagsF, err := parseFlagF(c.flags.FlagF)
+                if err != nil </span><span class="cov8" title="1">{
+                        return "", fmt.Errorf("process flagF error: %w", err)
+                }</span>
+                <span class="cov8" title="1">reswords := processColumns(words, flagsF)
+                res = strings.Join(reswords, c.flags.FlagD)</span>
+        }
+
+        <span class="cov8" title="1">return res, nil</span>
+
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package parser
+
+import (
+        "flag"
+)
+
+type Flags struct {
+        FlagF string // fields flag
+        FlagD string // delimiter flag
+        FlagS bool   // separated flag
+}
+
+func Parse() (*Flags, []string, error) <span class="cov0" title="0">{
+        flags := &amp;Flags{}
+        var curFlagF string
+        flag.StringVar(&amp;curFlagF, "f", "", "specify the numbers of fields (columns) to be showed")
+        flag.StringVar(&amp;flags.FlagD, "d", "\t", "use another delimiter instead of \\t")
+        flag.BoolVar(&amp;flags.FlagS, "s", false, "use only strings containing a delimiter")
+        flag.Parse()
+
+        files := flag.Args()
+        return flags, files, nil
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

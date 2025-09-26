@@ -1,0 +1,4 @@
+apple   banana  cherry	date	elderberry
+fruit	vegetable	nut	berry
+red	yellow	red purple	blue
+one	two	three   four	five
