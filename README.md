@@ -18,10 +18,10 @@
 
 ### Запуск
 **Стандартный вызов (разделитель - табуляция)**:
-go run cmd/app/main.go -f 1,3 filename.txt
+go run cmd/app/main.go -f="1,3" -d=";" file.txt
 
 **Чтение из stdin**:
-go run cmd/app/main.go -d "," -f 2-3
+go run cmd/app/main.go -d "," -f="2-3"
 
 
 ### Примечания
