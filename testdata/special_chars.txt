@@ -1,0 +1,4 @@
+name|age|city|country
+John|25|London|UK
+Alice|30|Paris|France
+start::middle::end::extra

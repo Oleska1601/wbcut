@@ -1,56 +1,37 @@
 package cutter
 
 import (
-	"bufio"
-	"errors"
-	"fmt"
-	"io"
-	"os"
-	"wbcut/internal/parser"
+	"strings"
+
+	"github.com/Oleska1601/wbcut/internal/parser"
 )
 
+// Cutter represents a text cutter that extracts specified fields from input lines.
 type Cutter struct {
 	flags *parser.Flags
-	files []string
 }
 
-func New(flags *parser.Flags, files []string) *Cutter {
+// New creates a new Cutter instance with the provided flags.
+func New(flags *parser.Flags) *Cutter {
 	return &Cutter{
 		flags: flags,
-		files: files,
 	}
 }
 
-func (c *Cutter) Cut() error {
-	var reader *bufio.Reader
-	if len(c.files) == 0 {
-		reader = bufio.NewReader(os.Stdin)
-		for {
-			res, err := c.processLine(reader)
-			if err != nil {
-				if errors.Is(err, io.EOF) {
-					break
-				}
-				return err
-			}
-			fmt.Println(res)
-		}
-	} else {
-		for _, f := range c.files {
-			res, err := c.processFile(f)
-			if err != nil {
-				return err
-			}
-			if len(c.files) > 1 {
-				for _, r := range res {
-					fmt.Printf("%s:%s\n", f, r)
-				}
-			} else {
-				for _, r := range res {
-					fmt.Println(r)
-				}
-			}
-		}
+// Cut processes a single input line and returns the extracted fields.
+// It splits the line by delimiter, applies field selection rules,
+// and joins the result back using the same delimiter.
+func (c *Cutter) Cut(inputLine string) string {
+	words := strings.Split(inputLine, c.flags.FlagD)
+	if len(words) == 1 && c.flags.FlagS {
+		return ""
 	}
-	return nil
+
+	if c.flags.FlagF != nil {
+		words = applyRanges(words, c.flags.FlagF)
+	}
+
+	line := strings.Join(words, c.flags.FlagD)
+
+	return line
 }

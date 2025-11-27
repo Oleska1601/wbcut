@@ -1,4 +1,0 @@
-John	Doe	25	Engineer
-Jane	Smith	30	Designer
-Bob	Johnson	35	Manager
-Alice	Brown	28	Developer
